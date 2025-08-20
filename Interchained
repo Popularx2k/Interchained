@@ -1,0 +1,123 @@
+import { AbsoluteFill, useCurrentFrame, interpolate, Img } from 'remotion';
+
+// Node positions around the contract (like a network)
+const nodePositions = [
+  { x: 20, y: 20 },
+  { x: 80, y: 25 },
+  { x: 50, y: 15 },
+  { x: 25, y: 70 },
+  { x: 75, y: 75 },
+  { x: 50, y: 85 },
+];
+
+export const InterchainedPromo: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  // --- Scene 1 (Intro) ---
+  const introOpacity = interpolate(frame, [0, 30], [0, 1], { extrapolateRight: 'clamp' });
+  const introY = interpolate(frame, [0, 30], [50, 0], { extrapolateRight: 'clamp' });
+
+  // --- Scene 2 (Network) starts at frame 60 ---
+  const networkOpacity = interpolate(frame, [60, 90], [0, 1], { extrapolateRight: 'clamp' });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: '#0a0a0a', color: 'white', fontFamily: 'sans-serif' }}>
+      {/* --- SCENE 1: Logo & Intro --- */}
+      <div style={{ opacity: introOpacity }}>
+        <div style={{
+          position: 'absolute',
+          top: '10%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          textAlign: 'center',
+        }}>
+          <Img src="public/interchained-logo.png" style={{ width: 200 }} />
+        </div>
+
+        <div style={{
+          position: 'absolute',
+          top: '40%',
+          left: '50%',
+          transform: `translate(-50%, -50%) translateY(${introY}px)`,
+          fontSize: '3rem',
+          fontWeight: 'bold',
+        }}>
+          🚀 Interchained
+        </div>
+
+        <div style={{
+          position: 'absolute',
+          top: '55%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          fontSize: '2rem',
+        }}>
+          Ultra-Fast Transactions ⚡
+        </div>
+      </div>
+
+      {/* --- SCENE 2: Smart Contract + Nodes --- */}
+      <div style={{ opacity: networkOpacity }}>
+        {/* Smart Contract in center */}
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 120,
+          height: 120,
+          borderRadius: 16,
+          backgroundColor: '#1e40af',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '1.2rem',
+          fontWeight: 'bold',
+        }}>
+          📜 Contract
+        </div>
+
+        {/* Nodes around contract */}
+        {nodePositions.map((pos, i) => (
+          <div key={i} style={{
+            position: 'absolute',
+            top: `${pos.y}%`,
+            left: `${pos.x}%`,
+            width: 60,
+            height: 60,
+            borderRadius: '50%',
+            backgroundColor: '#22c55e',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '0.9rem',
+          }}>
+            🌐 Node
+          </div>
+        ))}
+
+        {/* Transactions flying (simple ⚡ emoji that moves) */}
+        <div style={{
+          position: 'absolute',
+          top: `${50 + Math.sin(frame / 5) * 20}%`,
+          left: `${50 + Math.cos(frame / 5) * 20}%`,
+          fontSize: '2rem',
+        }}>
+          ⚡
+        </div>
+      </div>
+
+      {/* Closing Text */}
+      <div style={{
+        position: 'absolute',
+        bottom: '10%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        fontSize: '1.2rem',
+        opacity: networkOpacity,
+      }}>
+        Secure • Scalable • Future of Web3
+      </div>
+    </AbsoluteFill>
+  );
+};
